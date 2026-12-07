@@ -41,10 +41,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -62,45 +62,95 @@ jobs:
         run: npm run test -w @qurvanta/api
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK & build-tools
+      - name: Configure pre-installed Android SDK & NDK
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [[ ! -d "$SDK" ]]; then
+            echo "ERROR: Android SDK directory not found at $SDK"
+            exit 1
+          fi
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+            $(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null || true); do
+            if [[ -x "$candidate" ]]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
 
-      - name: Setup Rust toolchain with Android targets
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
+          if [[ -n "$SDKMANAGER" ]]; then
+            echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          fi
 
-      - name: Cache Rust & Cargo artifacts
-        uses: swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
+          NDK_DIR=$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -n1 || true)
+          if [[ -z "$NDK_DIR" && -n "$SDKMANAGER" ]]; then
+            "$SDKMANAGER" "ndk;27.2.12479018"
+            NDK_DIR="$SDK/ndk/27.2.12479018"
+          fi
+          if [[ -z "$NDK_DIR" || ! -d "$NDK_DIR" ]]; then
+            echo "ERROR: Android NDK not found and could not be installed."
+            exit 1
+          fi
 
-      - name: Cache Gradle packages
-        uses: actions/cache@v4
+          BT_DIR=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -n1 || true)
+          if [[ -z "$BT_DIR" && -n "$SDKMANAGER" ]]; then
+            "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+            BT_DIR="$SDK/build-tools/35.0.0"
+          fi
+
+          {
+            echo "ANDROID_HOME=$SDK"
+            echo "ANDROID_SDK_ROOT=$SDK"
+            echo "NDK_HOME=$NDK_DIR"
+            echo "ANDROID_NDK_HOME=$NDK_DIR"
+            echo "ANDROID_NDK_ROOT=$NDK_DIR"
+            echo "ANDROID_BUILD_TOOLS=$BT_DIR"
+          } >> "$GITHUB_ENV"
+          echo "✓ ANDROID_HOME=$SDK"
+          echo "✓ NDK_HOME=$NDK_DIR"
+          echo "✓ ANDROID_BUILD_TOOLS=$BT_DIR"
+
+      - name: Setup Rust stable & Android cross-compilation targets
+        run: |
+          set -euo pipefail
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup default stable
+          rustup target add aarch64-linux-android armv7-linux-androideabi
+          rustc --version
+          cargo --version
+
+      - name: Cache Cargo & Gradle artifacts
+        uses: actions/cache@v6
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.toml', 'src-tauri/android-templates/**') }}
-          restore-keys: gradle-${{ runner.os }}-
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            src-tauri/target/
+            ~/.gradle/caches/
+            ~/.gradle/wrapper/
+          key: tauri-android-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.toml', 'src-tauri/android-templates/**') }}
+          restore-keys: tauri-android-${{ runner.os }}-
 
       - name: Install Tauri CLI v2
         run: npm install --no-save @tauri-apps/cli@^2.2.0
 
       - name: Initialize Tauri Android project & apply QURVANTA templates
         run: |
+          set -euo pipefail
           npx tauri android init --ci
           node scripts/apply-android-templates.mjs
 
@@ -118,9 +168,9 @@ jobs:
             echo "has_release_key=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build Android APK (release universal arm64 + armv7)
+      - name: Build Android APK (release arm64-v8a)
         if: steps.signing.outputs.has_release_key == 'true' || inputs.publish_debug_prerelease_if_unsigned != true
-        run: npx tauri android build --apk true --target aarch64 --target armv7
+        run: npx tauri android build --apk true --target aarch64
 
       - name: Build Android APK (debug-signed pre-release fallback)
         if: steps.signing.outputs.has_release_key == 'false' && inputs.publish_debug_prerelease_if_unsigned == true
@@ -134,15 +184,15 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           mkdir -p release-out
-          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          BUILD_TOOLS="$ANDROID_BUILD_TOOLS"
+
+          find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' -ls
 
           if [[ "${{ steps.signing.outputs.has_release_key }}" == "true" ]]; then
-            RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*release*unsigned*.apk' | head -n1)
-            if [[ -z "$RAW_APK" ]]; then
-              RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n1)
-            fi
-            echo "Found built APK: $RAW_APK"
+            RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*release*.apk' | head -n1)
+            echo "Signing release APK: $RAW_APK"
             echo "$KS_B64" | base64 --decode > /tmp/qurvanta-release.jks
             "$BUILD_TOOLS/zipalign" -f -v -p 4 "$RAW_APK" /tmp/aligned.apk > /dev/null
             "$BUILD_TOOLS/apksigner" sign \
@@ -155,21 +205,18 @@ jobs:
             rm -f /tmp/qurvanta-release.jks /tmp/aligned.apk
             "$BUILD_TOOLS/apksigner" verify --verbose release-out/Quran-Learn-Android.apk
             echo "signed_type=release" >> "$GITHUB_OUTPUT"
-            echo "apk_file=release-out/Quran-Learn-Android.apk" >> "$GITHUB_OUTPUT"
           elif [[ "${{ inputs.publish_debug_prerelease_if_unsigned }}" == "true" ]]; then
             RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n1)
-            echo "Found debug-signed APK: $RAW_APK"
+            echo "Verifying debug-signed APK: $RAW_APK"
             cp "$RAW_APK" release-out/Quran-Learn-Android.apk
             "$BUILD_TOOLS/apksigner" verify --verbose release-out/Quran-Learn-Android.apk
             echo "signed_type=debug" >> "$GITHUB_OUTPUT"
-            echo "apk_file=release-out/Quran-Learn-Android.apk" >> "$GITHUB_OUTPUT"
           else
             RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n1)
-            echo "Found unsigned release APK: $RAW_APK"
+            echo "Packaging unsigned release APK: $RAW_APK"
             cp "$RAW_APK" release-out/Quran-Learn-Android-unsigned.apk
             unzip -t release-out/Quran-Learn-Android-unsigned.apk > /dev/null
             echo "signed_type=unsigned" >> "$GITHUB_OUTPUT"
-            echo "apk_file=release-out/Quran-Learn-Android-unsigned.apk" >> "$GITHUB_OUTPUT"
           fi
 
           (cd release-out && sha256sum *.apk > SHA256SUMS.txt)
@@ -177,7 +224,7 @@ jobs:
           cat release-out/SHA256SUMS.txt
 
       - name: Upload APK build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: qurvanta-android-apk-${{ steps.package.outputs.signed_type }}
           path: release-out/*
@@ -188,6 +235,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           TAG="${{ inputs.release_tag }}"
           if [[ -z "$TAG" ]]; then
             TAG="${GITHUB_REF_NAME:-v1.0.0}"
@@ -200,6 +248,7 @@ jobs:
           ## QURVANTA — Learn • Recite • Understand ($TITLE)
 
           **Package ID:** \`com.qurvanta.app\`
+          **Architecture:** \`arm64-v8a\`
           **Signature:** \`$SIGNED\` (verified with \`apksigner verify\`)
           **Minimum Android:** Android 7.0 (API 24)
 
