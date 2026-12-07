@@ -1,0 +1,18 @@
+{
+  "name": "QURVANTA — Multilingual Quran Learning Platform",
+  "short_name": "QURVANTA",
+  "description": "Learn • Recite • Understand — Structured 8-level Quran education in Bengali, English, Chinese, Japanese, Hindi, and Turkish.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#063B2B",
+  "theme_color": "#063B2B",
+  "categories": ["education", "books"],
+  "icons": [
+    { "src": "/icons/icon-48.png", "sizes": "48x48", "type": "image/png" },
+    { "src": "/icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

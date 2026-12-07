@@ -1,0 +1,16 @@
+# Example Cloudflare Tunnel (`cloudflared`) configuration for QURVANTA on Windows PC.
+# Replace <TUNNEL_ID>, <USER>, and <YOUR_DOMAIN> with your real Cloudflare Tunnel values.
+# See docs/CLOUDFLARE_TUNNEL.md for step-by-step setup instructions.
+
+tunnel: <TUNNEL_ID>
+credentials-file: C:\Users\<USER>\.cloudflared\<TUNNEL_ID>.json
+
+ingress:
+  - hostname: learn.yourdomain.com
+    service: http://127.0.0.1:4000
+    originRequest:
+      noTLSVerify: false
+      connectTimeout: 10s
+      keepAliveTimeout: 90s
+      http2Origin: false
+  - service: http_status:404

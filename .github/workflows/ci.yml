@@ -1,0 +1,49 @@
+name: CI — Build & Test
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Typecheck, Build & Test Monorepo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build @qurvanta/shared
+        run: npm run build -w @qurvanta/shared
+
+      - name: Build @qurvanta/api
+        run: npm run build -w @qurvanta/api
+
+      - name: Build @qurvanta/web
+        run: npm run build -w @qurvanta/web
+
+      - name: Run @qurvanta/api unit & integration tests
+        run: npm run test -w @qurvanta/api
+
+      - name: Verify no plaintext secrets or keystores committed
+        run: |
+          if git ls-files | grep -v '^\.env\.example$' | grep -qE '\.(jks|keystore|p12|pem|key)$|^\.env(\.|$)'; then
+            echo "ERROR: Sensitive keystore or .env file detected in git index!"
+            exit 1
+          fi
+          echo "✓ Clean repository check passed"

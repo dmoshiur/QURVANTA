@@ -1,0 +1,19 @@
+<!-- Reference snippet merged automatically by scripts/apply-android-templates.mjs -->
+<!-- Permissions for Quran audio playback, offline cache checks, and student voice recordings -->
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+
+<uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+<!-- Deep linking intent filter (qurvanta://open, qurvanta://auth, qurvanta://quran/1) -->
+<!--
+<intent-filter>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="qurvanta" />
+</intent-filter>
+-->
