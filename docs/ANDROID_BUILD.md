@@ -58,5 +58,5 @@ npm run build
 npm install --no-save @tauri-apps/cli@^2.2.0
 npx tauri android init --ci
 node scripts/apply-android-templates.mjs
-npx tauri android build --apk true --target aarch64
+npx tauri android build --apk --target aarch64
 ```

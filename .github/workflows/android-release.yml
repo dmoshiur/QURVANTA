@@ -170,11 +170,21 @@ jobs:
 
       - name: Build Android APK (release arm64-v8a)
         if: steps.signing.outputs.has_release_key == 'true' || inputs.publish_debug_prerelease_if_unsigned != true
-        run: npx tauri android build --apk true --target aarch64
+        run: |
+          set -o pipefail
+          npx tauri android build --apk --target aarch64 2>&1 | tee /tmp/tauri-build.log || {
+            echo "::error::$(tail -n 40 /tmp/tauri-build.log | tr '\n' ' ' | cut -c1-1800)"
+            exit 1
+          }
 
       - name: Build Android APK (debug-signed pre-release fallback)
         if: steps.signing.outputs.has_release_key == 'false' && inputs.publish_debug_prerelease_if_unsigned == true
-        run: npx tauri android build --debug --apk true --target aarch64
+        run: |
+          set -o pipefail
+          npx tauri android build --debug --apk --target aarch64 2>&1 | tee /tmp/tauri-build.log || {
+            echo "::error::$(tail -n 40 /tmp/tauri-build.log | tr '\n' ' ' | cut -c1-1800)"
+            exit 1
+          }
 
       - name: Sign, zipalign & verify APK
         id: package
