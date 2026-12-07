@@ -1,0 +1,229 @@
+rules_version = '2';
+
+// QURVANTA — Production Firebase Firestore Security Rules
+// Enforces strict role-based access control using verified custom claims
+// and server-managed user documents. Never trusts client-supplied roles.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(uid())).data;
+    }
+
+    function role() {
+      return request.auth.token.role != null
+        ? request.auth.token.role
+        : (exists(/databases/$(database)/documents/users/$(uid())) ? userDoc().role : 'student');
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && role() == 'super_admin';
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (role() == 'admin' || role() == 'super_admin');
+    }
+
+    function isTeacher() {
+      return isSignedIn() && (role() == 'teacher' || isAdmin());
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && uid() == userId;
+    }
+
+    function isParentOf(studentId) {
+      return isSignedIn()
+        && role() == 'parent'
+        && exists(/databases/$(database)/documents/userProfiles/$(uid()))
+        && studentId in get(/databases/$(database)/documents/userProfiles/$(uid())).data.linkedStudentIds;
+    }
+
+    function isAssignedTeacherOf(studentId) {
+      return isTeacher()
+        && exists(/databases/$(database)/documents/users/$(studentId))
+        && get(/databases/$(database)/documents/users/$(studentId)).data.assignedTeacherId == uid();
+    }
+
+    function isPublished() {
+      return resource.data.published == true;
+    }
+
+    // 1. users — role & privileged fields immutable from client SDK
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin() || isAssignedTeacherOf(userId) || isParentOf(userId);
+      allow create: if false; // Created via authenticated backend Admin SDK only
+      allow update: if isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['role', 'status', 'emailVerified', 'assignedTeacherId', 'createdAt', 'passwordHash']);
+      allow delete: if isSuperAdmin();
+    }
+
+    // 2. userProfiles — personal preferences & learner metadata
+    match /userProfiles/{userId} {
+      allow read: if isOwner(userId) || isAdmin() || isAssignedTeacherOf(userId) || isParentOf(userId);
+      allow write: if (isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['linkedStudentIds', 'xp', 'streakDays']))
+        || isAdmin();
+    }
+
+    // 3–13. Published Educational Catalog (read by authenticated or public when published, write by admin only)
+    match /languages/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /courses/{docId} {
+      allow read: if isPublished() || isAdmin() || isTeacher();
+      allow write: if isAdmin();
+    }
+
+    match /levels/{docId} {
+      allow read: if isPublished() || isAdmin() || isTeacher();
+      allow write: if isAdmin();
+    }
+
+    match /lessons/{docId} {
+      allow read: if isPublished() || isAdmin() || isTeacher();
+      allow write: if isAdmin();
+    }
+
+    match /alphabet/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /words/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /quranSurahs/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /quranVerses/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /quranTranslations/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /tajweedRules/{docId} {
+      allow read: if isPublished() || isAdmin() || isTeacher();
+      allow write: if isAdmin();
+    }
+
+    match /audioAssets/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /quizzes/{docId} {
+      allow read: if isPublished() || isAdmin() || isTeacher();
+      allow write: if isAdmin();
+    }
+
+    // 14. quizAttempts — owned by student, readable by assigned teacher/parent/admin
+    match /quizAttempts/{attemptId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == uid() ||
+        isAdmin() ||
+        isAssignedTeacherOf(resource.data.userId) ||
+        isParentOf(resource.data.userId)
+      );
+      allow create, update, delete: if false; // Graded server-side to prevent score tampering
+    }
+
+    // 15. learningProgress — per-user lesson progress
+    match /learningProgress/{progressId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == uid() ||
+        isAdmin() ||
+        isAssignedTeacherOf(resource.data.userId) ||
+        isParentOf(resource.data.userId)
+      );
+      allow write: if false; // Validated and synced server-side with conflict resolution
+    }
+
+    // 16. userAchievements
+    match /userAchievements/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == uid() ||
+        isAdmin() ||
+        isAssignedTeacherOf(resource.data.userId) ||
+        isParentOf(resource.data.userId)
+      );
+      allow write: if false;
+    }
+
+    // 17. teacherAssignments
+    match /teacherAssignments/{assignmentId} {
+      allow read: if isSignedIn() && (
+        resource.data.studentId == uid() ||
+        resource.data.teacherId == uid() ||
+        isParentOf(resource.data.studentId) ||
+        isAdmin()
+      );
+      allow write: if isTeacher();
+    }
+
+    // 18. recitationSubmissions — student recordings & teacher feedback
+    match /recitationSubmissions/{submissionId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == uid() ||
+        resource.data.teacherId == uid() ||
+        isAssignedTeacherOf(resource.data.userId) ||
+        isParentOf(resource.data.userId) ||
+        isAdmin()
+      );
+      allow create: if false; // Uploaded via backend storage adapter
+      allow update: if isTeacher() || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // 19. notifications — private to recipient
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && resource.data.userId == uid();
+      allow update: if isSignedIn()
+        && resource.data.userId == uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
+      allow create, delete: if isAdmin();
+    }
+
+    // 20. systemSettings — NEVER directly accessible by clients (contains encrypted email/storage credentials)
+    match /systemSettings/{docId} {
+      allow read, write: if false; // Admin SDK server-only
+    }
+
+    // 21. emailLogs — server-only delivery records
+    match /emailLogs/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // 22. auditLogs — immutable security trail
+    match /auditLogs/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

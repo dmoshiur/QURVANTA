@@ -1,0 +1,35 @@
+{
+  "name": "qurvanta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QURVANTA — Complete Production-Grade Multilingual Quran Learning Platform (Learn • Recite • Understand)",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB -c green,cyan \"npm run dev -w @qurvanta/api\" \"npm run dev -w @qurvanta/web\"",
+    "dev:api": "npm run dev -w @qurvanta/api",
+    "dev:web": "npm run dev -w @qurvanta/web",
+    "build": "npm run build -w @qurvanta/shared && npm run build -w @qurvanta/api && npm run build -w @qurvanta/web",
+    "build:shared": "npm run build -w @qurvanta/shared",
+    "build:api": "npm run build -w @qurvanta/api",
+    "build:web": "npm run build -w @qurvanta/web",
+    "start": "npm run start -w @qurvanta/api",
+    "typecheck": "npm run typecheck -w @qurvanta/shared && npm run typecheck -w @qurvanta/api && npm run typecheck -w @qurvanta/web",
+    "test": "npm run test -w @qurvanta/api && npm run test -w @qurvanta/web",
+    "seed": "npm run seed -w @qurvanta/api",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "tauri:android:init": "tauri android init",
+    "tauri:android:dev": "tauri android dev",
+    "tauri:android:build": "tauri android build --apk"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

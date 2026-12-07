@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capability for QURVANTA desktop and Android WebView",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

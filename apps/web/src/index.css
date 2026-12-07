@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-emerald-brand: #063b2b;
+  --color-emerald-mid: #0b6b4f;
+  --color-emerald-deep: #04281d;
+  --color-gold-brand: #c89b3c;
+  --color-gold-soft: #e2be69;
+  --color-gold-muted: #9e7828;
+  --color-ivory: #f8f5ee;
+  --color-ivory-card: #ffffff;
+  --color-ivory-border: #e6dfd1;
+  --font-sans: "Inter", "Noto Sans Bengali", "Noto Sans Devanagari", "Noto Sans SC", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  --font-quran: "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif;
+}
+
+:root {
+  --bg-canvas: #f8f5ee;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2ede2;
+  --border-subtle: #e5ddd0;
+  --text-primary: #12211c;
+  --text-secondary: #495d55;
+  --brand-primary: #063b2b;
+  --brand-accent: #0b6b4f;
+  --brand-gold: #c89b3c;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-canvas: #071410;
+  --bg-surface: #0c1f19;
+  --bg-subtle: #112a22;
+  --border-subtle: #1c3a30;
+  --text-primary: #f2ede2;
+  --text-secondary: #9bb1a8;
+  --brand-primary: #0d6f52;
+  --brand-accent: #158d69;
+  --brand-gold: #dfba63;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* Authentic Arabic Quranic typography with crisp Harakat & diacritic rendering */
+.font-arabic {
+  font-family: var(--font-quran);
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1, "ccmp" 1;
+  text-rendering: optimizeLegibility;
+  line-height: 2.35;
+}
+
+.font-arabic-compact {
+  font-family: "Scheherazade New", "Noto Naskh Arabic", "Amiri Quran", serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+  line-height: 1.85;
+}
+
+/* Ultra-subtle Islamic eight-point geometric motif for emerald headers only */
+.pattern-islamic {
+  background-image: url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C89B3C' stroke-opacity='0.11' stroke-width='0.9'%3E%3Cpath d='M28 4l6.5 17.5L52 28l-17.5 6.5L28 52l-6.5-17.5L4 28l17.5-6.5z'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(11, 107, 79, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(11, 107, 79, 0.45);
+}
+
+/* Smooth reduced-motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}

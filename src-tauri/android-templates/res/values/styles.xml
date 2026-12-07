@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Qurvanta" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/qurvanta_emerald</item>
+        <item name="android:statusBarColor">@color/qurvanta_emerald_dark</item>
+        <item name="android:navigationBarColor">@color/qurvanta_emerald_dark</item>
+        <item name="colorPrimary">@color/qurvanta_emerald</item>
+        <item name="colorSecondary">@color/qurvanta_gold</item>
+    </style>
+</resources>
