@@ -15,10 +15,13 @@ coverage/
 firebase-service-account*.json
 google-services.json
 
-# Local runtime data & uploads
-data/
-storage-data/
-logs/
+# Local runtime data & uploads (anchored to repo root so source dirs like src/db/data/ are tracked)
+/data/
+/apps/api/data/
+/storage/
+/storage-data/
+/apps/api/storage/
+/logs/
 *.log
 
 # Android / Tauri signing & build artifacts

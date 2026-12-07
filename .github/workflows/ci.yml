@@ -42,7 +42,7 @@ jobs:
 
       - name: Verify no plaintext secrets or keystores committed
         run: |
-          if git ls-files | grep -qE '\.(jks|keystore|p12|pem|key)$|^\.env(\.|$)'; then
+          if git ls-files | grep -v '^\.env\.example$' | grep -qE '\.(jks|keystore|p12|pem|key)$|^\.env(\.|$)'; then
             echo "ERROR: Sensitive keystore or .env file detected in git index!"
             exit 1
           fi
