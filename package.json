@@ -20,6 +20,7 @@
     "typecheck": "npm run typecheck -w @qurvanta/shared && npm run typecheck -w @qurvanta/api && npm run typecheck -w @qurvanta/web",
     "test": "npm run test -w @qurvanta/api && npm run test -w @qurvanta/web",
     "seed": "npm run seed -w @qurvanta/api",
+    "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "tauri:android:init": "tauri android init",
