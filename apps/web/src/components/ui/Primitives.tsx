@@ -15,7 +15,7 @@ export function Card({
   return (
     <div
       onClick={onClick}
-      className={`surface-card rounded-2xl shadow-[0_1px_2px_rgba(6,59,43,0.04)] ${padding} ${
+      className={`surface-card min-w-0 max-w-full rounded-2xl shadow-[0_1px_2px_rgba(6,59,43,0.04)] ${padding} ${
         onClick ? 'cursor-pointer transition-colors hover:border-[#0b6b4f]/40 dark:hover:border-[#c89b3c]/40' : ''
       } ${className}`}
     >
@@ -67,7 +67,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c89b3c] disabled:cursor-not-allowed disabled:opacity-55 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex min-w-0 max-w-full items-center justify-center whitespace-normal break-words text-center leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c89b3c] disabled:cursor-not-allowed disabled:opacity-55 sm:whitespace-nowrap ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {loading && (
@@ -97,7 +97,7 @@ export function Badge({
   };
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${tones[tone]} ${className}`}
+      className={`inline-flex min-w-0 max-w-full items-center gap-1 whitespace-normal break-words text-center leading-tight rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${tones[tone]} ${className}`}
     >
       {children}
     </span>
@@ -158,7 +158,7 @@ export function StatCard({
             {value}
           </div>
           {sub && (
-            <div className="mt-0.5 truncate text-xs text-[#647870] dark:text-emerald-200/60">{sub}</div>
+            <div className="mt-0.5 break-words text-xs leading-tight text-[#647870] dark:text-emerald-200/60 sm:truncate">{sub}</div>
           )}
         </div>
         <div
@@ -228,10 +228,10 @@ export function Modal({
       aria-modal="true"
     >
       <div
-        className={`surface-card w-full ${maxWidth} max-h-[88vh] overflow-y-auto rounded-2xl shadow-2xl`}
+        className={`surface-card w-full min-w-0 max-w-full ${maxWidth} max-h-[88vh] overflow-y-auto rounded-2xl shadow-2xl`}
       >
-        <div className="flex items-center justify-between border-b border-[#e5ddd0] px-5 py-4 dark:border-[#1c3a30]">
-          <h3 className="text-base font-semibold">{title}</h3>
+        <div className="flex items-center justify-between gap-3 border-b border-[#e5ddd0] px-4 py-4 dark:border-[#1c3a30] sm:px-5">
+          <h3 className="min-w-0 break-words text-base font-semibold">{title}</h3>
           <button
             type="button"
             onClick={onClose}

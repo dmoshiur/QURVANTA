@@ -66,8 +66,8 @@ export function PersistentAudioBar() {
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-14 z-40 border-t border-[#c89b3c]/35 bg-[#063b2b] px-3 py-2.5 text-[#f8f5ee] shadow-2xl lg:bottom-0 lg:left-64 lg:px-6">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="fixed inset-x-0 bottom-14 z-40 border-t border-[#c89b3c]/35 bg-[#063b2b] px-3 py-2.5 text-[#f8f5ee] shadow-2xl xl:bottom-0 xl:left-64 xl:px-6">
+      <div className="mx-auto flex min-w-0 max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         {/* Track metadata */}
         <div className="flex min-w-0 items-center gap-3 sm:max-w-xs">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#c89b3c]/40 bg-[#084c37] text-[#e5c169]">
@@ -84,8 +84,8 @@ export function PersistentAudioBar() {
         </div>
 
         {/* Transport & scrubber */}
-        <div className="flex flex-1 flex-col items-center gap-1 px-2">
-          <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1 px-2">
+          <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
             {queue.length > 1 && (
               <button
                 type="button"
@@ -154,7 +154,7 @@ export function PersistentAudioBar() {
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
           {currentTrack.url && (
             <button
               type="button"

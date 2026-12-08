@@ -86,7 +86,7 @@ export default function ParentPage() {
 
       <Card>
         <form onSubmit={linkChild} className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[220px] flex-1">
+          <div className="w-full min-w-0 flex-1 sm:min-w-[220px] sm:w-auto">
             <label className="mb-1 block text-xs font-medium">
               Link a Student Account by Email
             </label>

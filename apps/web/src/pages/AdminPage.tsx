@@ -1360,7 +1360,7 @@ export default function AdminPage() {
                     value={testEmailTo}
                     onChange={(e) => setTestEmailTo(e.target.value)}
                     placeholder="recipient@example.com"
-                    className="min-w-[200px] flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs"
+                    className="w-full min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs sm:min-w-[200px] sm:w-auto"
                   />
                   <select
                     value={testTemplate}

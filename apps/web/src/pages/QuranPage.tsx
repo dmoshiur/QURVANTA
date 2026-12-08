@@ -438,14 +438,14 @@ export default function QuranPage() {
                   <button
                     type="button"
                     onClick={() => setFontIdx((i) => Math.max(0, i - 1))}
-                    className="rounded border border-[var(--border-subtle)] px-2 py-0.5 font-semibold hover:bg-[var(--bg-subtle)]"
+                    className="min-h-6 rounded border border-[var(--border-subtle)] px-2 py-0.5 font-semibold hover:bg-[var(--bg-subtle)]"
                   >
                     A-
                   </button>
                   <button
                     type="button"
                     onClick={() => setFontIdx((i) => Math.min(FONT_SIZES.length - 1, i + 1))}
-                    className="rounded border border-[var(--border-subtle)] px-2 py-0.5 font-semibold hover:bg-[var(--bg-subtle)]"
+                    className="min-h-6 rounded border border-[var(--border-subtle)] px-2 py-0.5 font-semibold hover:bg-[var(--bg-subtle)]"
                   >
                     A+
                   </button>

@@ -152,9 +152,9 @@ export function AppShell() {
     ));
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="min-h-screen w-full min-w-0 bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Desktop fixed emerald sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[#c89b3c]/20 bg-[#063b2b] text-[#f8f5ee] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[#c89b3c]/20 bg-[#063b2b] text-[#f8f5ee] xl:flex">
         <div className="pattern-islamic border-b border-[#c89b3c]/20 px-4 py-4">
           <Link to={user ? '/dashboard' : '/'}>
             <BrandLogo size="md" showTagline inverted />
@@ -221,12 +221,12 @@ export function AppShell() {
 
       {/* Mobile slide-over drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 xl:hidden">
           <div
             className="fixed inset-0 bg-black/55"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-[#063b2b] text-[#f8f5ee] shadow-2xl">
+          <aside id="app-mobile-navigation" aria-label="Main navigation" className="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-[#063b2b] text-[#f8f5ee] shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
               <BrandLogo size="sm" showTagline inverted />
               <button
@@ -277,24 +277,26 @@ export function AppShell() {
       )}
 
       {/* Main Content Area */}
-      <div className="lg:pl-64">
+      <div className="xl:pl-64">
         {/* Top Utility Header */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 backdrop-blur-sm sm:px-6">
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-20 flex min-h-14 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 py-2 backdrop-blur-sm sm:px-6">
+          <div className="flex min-w-0 shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
-              className="rounded-lg p-2 text-[#233830] hover:bg-[#f2ede2] lg:hidden dark:text-emerald-100 dark:hover:bg-[#112a22]"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="app-mobile-navigation"
+              className="rounded-lg p-2 text-[#233830] hover:bg-[#f2ede2] xl:hidden dark:text-emerald-100 dark:hover:bg-[#112a22]"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <Link to={user ? '/dashboard' : '/'} className="lg:hidden">
+            <Link to={user ? '/dashboard' : '/'} className="min-w-0 xl:hidden">
               <BrandLogo size="sm" />
             </Link>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             {/* Online / Offline Sync Pill */}
             <button
               type="button"
@@ -343,7 +345,7 @@ export function AppShell() {
               {langOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setLangOpen(false)} />
-                  <div className="surface-card absolute right-0 z-50 mt-1.5 w-48 rounded-xl p-1.5 shadow-xl">
+                  <div className="surface-card absolute left-0 right-auto z-50 mt-1.5 w-48 rounded-xl p-1.5 shadow-xl md:left-auto md:right-0">
                     {languages.map((l) => (
                       <button
                         key={l.code}
@@ -456,8 +458,8 @@ export function AppShell() {
 
         {/* Page Container */}
         <main
-          className={`mx-auto max-w-6xl px-3 py-5 sm:px-6 sm:py-7 ${
-            currentTrack ? 'pb-40 lg:pb-24' : 'pb-24 lg:pb-10'
+          className={`mx-auto w-full min-w-0 max-w-6xl px-3 py-5 sm:px-6 sm:py-7 ${
+            currentTrack ? 'pb-40 xl:pb-24' : 'pb-24 xl:pb-10'
           }`}
         >
           <Outlet />
@@ -468,7 +470,7 @@ export function AppShell() {
       <PersistentAudioBar />
 
       {/* Mobile Bottom Tab Bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-1 backdrop-blur-sm lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-1 backdrop-blur-sm xl:hidden">
         {[
           { to: user ? '/dashboard' : '/courses', label: user ? t.nav.dashboard : t.nav.courses, icon: <LayoutDashboard className="h-4 w-4" /> },
           { to: '/alphabet', label: t.nav.alphabet, icon: <Sparkles className="h-4 w-4" /> },
@@ -479,14 +481,16 @@ export function AppShell() {
           <NavLink
             key={item.to}
             to={item.to}
+            aria-label={item.label}
+            title={item.label}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium ${
+              `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[9px] font-medium leading-tight ${
                 isActive ? 'text-[#063b2b] dark:text-[#e5c169]' : 'text-[var(--text-secondary)]'
               }`
             }
           >
             {item.icon}
-            <span className="max-w-[60px] truncate">{item.label}</span>
+            <span className="w-full max-w-full whitespace-normal break-words text-center leading-tight">{item.label}</span>
           </NavLink>
         ))}
       </nav>

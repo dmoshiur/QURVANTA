@@ -10,11 +10,13 @@ import {
   GraduationCap,
   Mic,
   Moon,
+  Menu,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Sun,
   WifiOff,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -37,17 +39,30 @@ export default function LandingPage() {
   const { user, authConfig } = useAuth();
   const { t, language, setLanguage, languages } = useI18n();
   const { resolved: theme, toggle: toggleTheme } = useTheme();
+  const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link to="/">
-            <BrandLogo size="md" showTagline />
-          </Link>
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2 sm:px-6 lg:flex-nowrap lg:gap-x-3">
+          <div className="flex min-w-0 shrink-0 items-center gap-2">
+            <Link to="/" aria-label="QURVANTA home" className="min-w-0">
+              <BrandLogo size="md" showTagline taglineClassName="hidden lg:block" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((open) => !open)}
+              aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileNavOpen}
+              aria-controls="landing-mobile-navigation"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] hover:bg-[var(--bg-subtle)] lg:hidden"
+            >
+              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
 
-          <nav className="hidden items-center gap-6 text-sm font-medium text-[var(--text-secondary)] md:flex">
+          <nav className="hidden min-w-0 flex-1 items-center justify-center gap-2 text-sm font-medium text-[var(--text-secondary)] lg:flex lg:gap-4 xl:gap-6">
             <Link to="/courses" className="hover:text-[#063b2b] dark:hover:text-[#e5c169]">
               {t.nav.courses}
             </Link>
@@ -62,12 +77,12 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             <select
               aria-label="Language"
               value={language}
               onChange={(e) => setLanguage(e.target.value as typeof language)}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium"
+              className="h-9 w-20 max-w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs font-medium"
             >
               {languages.map((l) => (
                 <option key={l.code} value={l.code}>
@@ -79,7 +94,7 @@ export default function LandingPage() {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="rounded-xl border border-[var(--border-subtle)] p-2 hover:bg-[var(--bg-subtle)]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]"
             >
               {theme === 'dark' ? (
                 <Sun className="h-4 w-4 text-[#e2be69]" />
@@ -88,44 +103,74 @@ export default function LandingPage() {
               )}
             </button>
             {user ? (
-              <Link to="/dashboard">
-                <Button size="sm">{t.nav.dashboard}</Button>
+              <Link to="/dashboard" className="min-w-0">
+                <Button size="sm" className="max-w-32 px-2.5 text-center leading-tight">
+                  {t.nav.dashboard}
+                </Button>
               </Link>
             ) : (
               <>
-                <Link to="/auth?mode=login" className="hidden sm:inline-flex">
-                  <Button variant="outline" size="sm">
+                <Link to="/auth?mode=login" className="hidden min-w-0 sm:inline-flex">
+                  <Button variant="outline" size="sm" className="px-2.5">
                     {t.nav.signIn}
                   </Button>
                 </Link>
-                <Link to="/auth?mode=register">
-                  <Button size="sm">{t.nav.getStarted}</Button>
+                <Link to="/auth?mode=register" className="min-w-0">
+                  <Button size="sm" className="max-w-28 px-2.5 text-center leading-tight">
+                    {t.nav.getStarted}
+                  </Button>
                 </Link>
               </>
             )}
           </div>
+
+          {mobileNavOpen && (
+            <nav
+              id="landing-mobile-navigation"
+              aria-label="Main navigation"
+              className="flex basis-full flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border-subtle)] pt-2 text-sm font-medium text-[var(--text-secondary)] lg:hidden"
+            >
+              <Link to="/courses" onClick={() => setMobileNavOpen(false)} className="py-1 hover:text-[#063b2b] dark:hover:text-[#e5c169]">
+                {t.nav.courses}
+              </Link>
+              <Link to="/alphabet" onClick={() => setMobileNavOpen(false)} className="py-1 hover:text-[#063b2b] dark:hover:text-[#e5c169]">
+                {t.nav.alphabet}
+              </Link>
+              <Link to="/quran" onClick={() => setMobileNavOpen(false)} className="py-1 hover:text-[#063b2b] dark:hover:text-[#e5c169]">
+                {t.nav.quran}
+              </Link>
+              <Link to="/tajweed" onClick={() => setMobileNavOpen(false)} className="py-1 hover:text-[#063b2b] dark:hover:text-[#e5c169]">
+                {t.nav.tajweed}
+              </Link>
+              {!user && (
+                <Link to="/auth?mode=login" onClick={() => setMobileNavOpen(false)} className="py-1 hover:text-[#063b2b] dark:hover:text-[#e5c169]">
+                  {t.nav.signIn}
+                </Link>
+              )}
+            </nav>
+          )}
         </div>
       </header>
 
       {/* Hero Section */}
       <section className="pattern-islamic relative border-b border-[#c89b3c]/25 bg-[#063b2b] text-[#f8f5ee]">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
-          <div className="space-y-6 lg:col-span-7">
+        <div className="mx-auto grid min-w-0 max-w-6xl items-center gap-8 px-4 py-10 sm:gap-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:py-20">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#c89b3c]/40 bg-[#04281d]/70 px-3.5 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#e5c169]">
               <Sparkles className="h-3.5 w-3.5" />
               {t.hero.eyebrow}
             </div>
 
-            <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="w-full max-w-3xl break-words text-[clamp(1.875rem,5vw,3rem)] font-bold leading-[1.08] tracking-tight">
               {t.hero.title}
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-emerald-100/85 sm:text-lg">
+            <p className="w-full max-w-2xl break-words text-base leading-relaxed text-emerald-100/85 sm:text-lg">
               {t.hero.subtitle}
             </p>
 
             {/* Quick 6-language pill bar */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               {languages.map((l) => (
                 <button
                   key={l.code}
@@ -142,31 +187,31 @@ export default function LandingPage() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link to={user ? '/dashboard' : '/lessons/lesson-01-01'}>
-                <Button variant="gold" size="lg">
+            <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link to={user ? '/dashboard' : '/lessons/lesson-01-01'} className="w-full min-w-0 sm:w-auto">
+                <Button variant="gold" size="lg" className="w-full sm:w-auto">
                   {t.hero.ctaPrimary}
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </Button>
               </Link>
-              <Link to="/quran">
+              <Link to="/quran" className="w-full min-w-0 sm:w-auto">
                 <Button
                   variant="outline"
                   size="lg"
-                  className="border-white/25 text-[#f8f5ee] hover:bg-white/10"
+                  className="w-full border-white/25 text-[#f8f5ee] hover:bg-white/10 sm:w-auto"
                 >
-                  <BookMarked className="h-4 w-4" />
+                  <BookMarked className="h-4 w-4 shrink-0" />
                   {t.hero.ctaSecondary}
                 </Button>
               </Link>
               {authConfig.setupFirstAdminAvailable && (
-                <Link to="/auth?mode=setup-admin">
+                <Link to="/auth?mode=setup-admin" className="w-full min-w-0 sm:w-auto">
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-[#e5c169] hover:bg-white/10"
+                    className="w-full text-[#e5c169] hover:bg-white/10 sm:w-auto"
                   >
-                    <ShieldCheck className="h-4 w-4" />
+                    <ShieldCheck className="h-4 w-4 shrink-0" />
                     Setup Admin
                   </Button>
                 </Link>
@@ -175,12 +220,12 @@ export default function LandingPage() {
           </div>
 
           {/* Right Crest Card featuring authentic user-supplied QURVANTA logo */}
-          <div className="flex flex-col items-center lg:col-span-5">
+          <div className="flex min-w-0 flex-col items-center lg:col-span-5">
             <div className="w-full max-w-sm overflow-hidden rounded-3xl border-2 border-[#c89b3c]/50 bg-[#04281d] shadow-2xl">
               <img
                 src="/brand/qurvanta-logo.png"
                 alt="QURVANTA — Learn • Recite • Understand"
-                className="aspect-square w-full object-cover"
+                className="block aspect-square h-auto w-full max-w-full object-contain"
               />
               <div className="border-t border-[#c89b3c]/30 bg-[#052c20] px-5 py-4 text-center">
                 <div className="font-arabic text-xl text-[#f4e4b8]">

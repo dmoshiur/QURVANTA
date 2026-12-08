@@ -147,8 +147,8 @@ export default function TajweedPage() {
                         key={i}
                         className="rounded-xl border border-[#e5ddd0] bg-[#faf7f1] p-3 dark:border-[#1c3a30] dark:bg-[#091914]"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
                             <PlayAudioButton
                               size="xs"
                               track={{
@@ -160,7 +160,7 @@ export default function TajweedPage() {
                             />
                             {ex.surahRef && <Badge tone="gold">Quran {ex.surahRef}</Badge>}
                           </div>
-                          <span className="font-arabic text-xl">{ex.arabic}</span>
+                          <span className="font-arabic min-w-0 max-w-full break-words text-right text-xl">{ex.arabic}</span>
                         </div>
                         <div className="mt-1 text-xs italic text-[#0b6b4f] dark:text-[#e2be69]">
                           {ex.transliteration}
