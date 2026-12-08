@@ -48,7 +48,55 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   min-height: 100%;
-  overflow-x: hidden;
+}
+
+@layer base {
+  body {
+    min-height: 100vh;
+    width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  #root {
+    min-height: 100vh;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Keep media intrinsic proportions and let flex/grid children shrink to their tracks. */
+  img,
+  video,
+  canvas,
+  iframe {
+    display: block;
+    height: auto;
+    max-width: 100%;
+  }
+
+  svg {
+    max-width: 100%;
+  }
+
+  .flex > *,
+  .inline-flex > *,
+  .grid > * {
+    min-width: 0;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    overflow-wrap: break-word;
+  }
 }
 
 /* Authentic Arabic Quranic typography with crisp Harakat & diacritic rendering */

@@ -6,6 +6,7 @@ interface BrandLogoProps {
   showTagline?: boolean;
   inverted?: boolean;
   className?: string;
+  taglineClassName?: string;
 }
 
 export function BrandLogo({
@@ -13,6 +14,7 @@ export function BrandLogo({
   showTagline = false,
   inverted = false,
   className = '',
+  taglineClassName = '',
 }: BrandLogoProps) {
   const { t } = useI18n();
   const imgSize =
@@ -25,11 +27,11 @@ export function BrandLogo({
         : 'text-base tracking-[0.15em]';
 
   return (
-    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+    <div className={`inline-flex min-w-0 max-w-full items-center gap-2.5 select-none ${className}`}>
       <img
         src="/brand/qurvanta-emblem.png"
         alt="QURVANTA crest"
-        className={`${imgSize} shrink-0 border border-[#c89b3c]/50 object-cover shadow-sm`}
+        className={`${imgSize} max-w-full shrink-0 border border-[#c89b3c]/50 object-contain shadow-sm`}
       />
       <div className="min-w-0 leading-tight">
         <div
@@ -41,7 +43,7 @@ export function BrandLogo({
         </div>
         {showTagline && (
           <div
-            className={`truncate text-[11px] font-medium ${
+            className={`truncate text-[11px] font-medium ${taglineClassName} ${
               inverted ? 'text-emerald-100/80' : 'text-[#5b6f66] dark:text-emerald-200/70'
             }`}
           >

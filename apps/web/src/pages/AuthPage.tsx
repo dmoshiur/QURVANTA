@@ -296,7 +296,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => switchMode('forgot')}
-                      className="text-xs font-medium text-[#0b6b4f] hover:underline dark:text-[#e5c169]"
+                      className="inline-flex min-h-6 items-center py-1 text-xs font-medium text-[#0b6b4f] hover:underline dark:text-[#e5c169] xl:min-h-0 xl:py-0"
                     >
                       {t.auth.forgotLink}
                     </button>
@@ -386,7 +386,7 @@ export default function AuthPage() {
                 <button
                   type="button"
                   onClick={() => switchMode('register')}
-                  className="font-semibold text-[#063b2b] hover:underline dark:text-[#e5c169]"
+                  className="inline-flex min-h-6 items-center py-1 font-semibold text-[#063b2b] hover:underline dark:text-[#e5c169] xl:min-h-0 xl:py-0"
                 >
                   {t.auth.registerBtn}
                 </button>
@@ -397,7 +397,7 @@ export default function AuthPage() {
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="font-semibold text-[#063b2b] hover:underline dark:text-[#e5c169]"
+                  className="inline-flex min-h-6 items-center py-1 font-semibold text-[#063b2b] hover:underline dark:text-[#e5c169] xl:min-h-0 xl:py-0"
                 >
                   {t.auth.backToLogin}
                 </button>
@@ -409,7 +409,7 @@ export default function AuthPage() {
                 <button
                   type="button"
                   onClick={() => switchMode('setup-admin')}
-                  className="inline-flex items-center gap-1 font-medium text-[#8d6a1a] hover:underline dark:text-[#e5c169]"
+                  className="inline-flex min-h-6 items-center gap-1 py-1 font-medium text-[#8d6a1a] hover:underline dark:text-[#e5c169] xl:min-h-0 xl:py-0"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" /> First-time server? Initialize Super Admin
                 </button>
